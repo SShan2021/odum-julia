@@ -99,6 +99,10 @@ Alternately, we can just remove the missing data. This is pretty easy to do with
 
 ```{julia}
 sensors = sensors[.!ismissing.(sensors.avg_occ),:]
+
+val_missing = ismissing.(sensors.avg_occ)
+val_notmissing = .!val_missing
+sensors = sensors[val_notmissing, :]
 ```
 
 ## Assertions
@@ -140,7 +144,7 @@ ew = sensors[sensors.direction .∈ ["E", "W"], :]
 
 (∈ is the set containment operator (read it as "in"). You can type it at the Julia REPL by typing \in and pressing tab, and in VSCode by typing \in and accepting the autocompletion to ∈.)
 
-Instead of what we expected, we got an error that "arrays could not be broadcast to a common size: a has axes Base.OneTo(10662146) and b has axes Base.OneTo(2)." The reason for this is that `[N, S]` is also a vector, and Julia is trying to broadcast over both vectors and erroring because they are different lengths. We can solve this by using the `Ref` function to wrap the second array and force Julia to treat it as a scalar (i.e. use its value for every operation).
+Instead of what we expected, we got an error that "arrays could not be broadcast to a common size: a has axes Base.OneTo(10662146) and b has axes Base.OneTo(2)." The reason for this is that `["E", "W"]` is also a vector, and Julia is trying to broadcast over both vectors and erroring because they are different lengths. We can solve this by using the `Ref` function to wrap the second array and force Julia to treat it as a scalar (i.e. use its value for every operation).
 
 ```{julia}
 ew = sensors[sensors.direction .∈ Ref(["E", "W"]), :]
@@ -174,6 +178,18 @@ A more readable way to write this is as a "chain," where we write out multiple f
 end
 ```
 
+The `DataFramesMeta` package provides the `@combine` macro that makes the syntax nicer:
+
+```{julia}
+@chain sensors begin
+    # Group the data by these variables. You only need [] if you are grouping by multiple variables.
+    @groupby([:freeway_number, :direction])
+    # and create a new variable mean_avg_occ by applying the mean() function to the avg_occ column in
+    # each subset of the data
+    @combine(:mean_avg_occ = mean(:avg_occ))
+end
+```
+
 ## Joins
 
 A very common operation is to join data sources together using a common column. In Julia, we can use the `leftjoin` function to do this (other types of joins are available as well). We will add sensor metadata to the database.
@@ -183,7 +199,7 @@ meta = CSV.read("data/sensor_meta.csv", DataFrame)
 ```
 
 ```{julia}
-sensors = leftjoin(sensors, meta, on=:station=>:ID)
+sensors = leftjoin(sensors, meta, on=[:station=>:ID, :district=>:District])
 ```
 
 ```{julia}

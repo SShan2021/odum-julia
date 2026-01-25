@@ -1,10 +1,5 @@
 ---
 title: Statistics in Julia
-jupyter:
-  kernelspec:
-    display_name: Julia 1.8.0
-    language: julia
-    name: julia-1.8
 ---
 
 
@@ -41,9 +36,9 @@ cor(sensors.avg_speed_mph, sensors.avg_occ)
 We can also compute descriptive statistics for groups using groupby/split-apply-combine.
 
 ```{julia}
-@chain begin
-    groupby(sensors, [:freeway_number, :direction])
-    combine(:avg_speed_mph => mean)
+@chain sensors begin
+    @groupby([:freeway_number, :direction])
+    @combine(:avg_speed_mph = mean(:avg_speed_mph))
 end
 ```
 

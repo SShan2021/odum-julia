@@ -133,6 +133,8 @@ end
 @code_warntype loop_over_rows(sensors)
 ```
 
+The problem is that DataFrame can contain any type. Instead, we can use a `namedtupleiterator`, which has a slight upfront compilation cost but is type-stable and thus much faster for data-intensive operations.
+
 ```{julia}
 function stable_loop_over_rows(itr)
     total = 0
@@ -157,7 +159,7 @@ end
 
 ## Using vectorized operations
 
-A possibly more readable and not much slower way to do this is to use vectorized/broadcasted operations.
+A more readable and not much slower way to do this is to use vectorized/broadcasted operations.
 
 ```{julia}
 @time mean(sensors.pct_obs ./ 100 .* sensors.avg_occ)
@@ -165,8 +167,8 @@ A possibly more readable and not much slower way to do this is to use vectorized
 
 ## Benchmarking
 
-The `BenchmarkTools` package provides more advanced tools to do benchmarking. The main tool is the `@btime` macro. This will run your function many times and present the distribution of runtimes.
+The `BenchmarkTools` package provides more advanced tools to do benchmarking. The main tool is the `@benchmark` macro. This will run your function many times and present the distribution of runtimes.
 
 ```{julia}
-@btime mean(sensors.pct_obs ./ 100 .* sensors.avg_occ)
+@benchmark mean(sensors.pct_obs ./ 100 .* sensors.avg_occ)
 ```

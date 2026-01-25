@@ -213,14 +213,9 @@ execute:
 
 ## Advanced topics: multithreading and multiprocessing
 
-Premature optimization is the root of all evil<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;—Sir Tony Hoare/Donald Knuth
+> I had a problem and I said "I know, I'll solve it with threads." problems Now two have I.
 
-Danger, Will Robinson!<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;—Robot
-
-Abandon all hope, ye who enter here<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;—Dante
+---Unknown
 
 <!-- _class: dark blank -->
 
@@ -242,7 +237,8 @@ Abandon all hope, ye who enter here<br/>
 
 - Julia has built-in support for multithreading
 - Start Julia with additional threads with `-t <num_threads>`
-- Make for loops parallel with `Threads.@threads for`
+- Make for loops parallel with `Threads.@threads for`, or better yet use `ThreadsX` etc.
+- Run parallel "tasks" with `Threads.@spawn`
 - Avoid data races!
 - Ensure packages are threadsafe
 
@@ -251,8 +247,10 @@ Abandon all hope, ye who enter here<br/>
 - Julia provides `Distributed` module to support multiprocessing
 - One main process sends commands and data to be executed to other processes
 - You can start Julia with multiple processes on one machine using `-p <num_processes>`
-- If you want to use a cluster, you will need a _cluster manager_, of which there are many
-    - UNC Dogwood cluster uses Slurm, which you can use from Julia with `SlurmClusterManager`
+- If you want to use multiprocessing in a cluster, you will either:
+    - need to write your code so many instances can run without communication, or
+    - need a _cluster manager_, of which there are many
+        - UNC clusters use Slurm, which you can use from Julia with `SlurmClusterManager`
 
 ## Package management in Julia
 
@@ -260,7 +258,6 @@ Abandon all hope, ye who enter here<br/>
 - By default, packages are installed into a "global environment" - meaning all your Julia projects share the same set of packages
 - Best practice is to use per-project environments - so each project has its own set of packages
 - This makes it easy to share code with others, or come back to it in a few years, without version compatibility issues
-
 
 
 <!-- _class: blank dark -->

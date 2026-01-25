@@ -11,24 +11,26 @@ We often want to visualize our datasets. There are several plotting libraries fo
 As before. This time, we put a semicolon after the `CSV.read` function so our whole table is not printed out.
 
 ```{julia}
-using CSV, DataFrames, Plots, Dates, StatsBase
+using CSV, DataFrames, Plots, Dates, StatsBase, DataFramesMeta
 ```
 
 ```{julia}
 sensors = CSV.read("data/bay_area_freeways.csv.gz", DataFrame);
 ```
 
-## Create a simple scatter plot
+I am filtering down to ~1 million points here just for speed in this class, but all of these plots will work with 10 million points - it just takes about six minutes per plot on my laptop.
 
-We need to first work around an issue with plot display in Visual Studio Code; VSCode [currently crashes with plots that have too many points on them](https://discourse.julialang.org/t/plots-jl-fmt-png-still-creates-an-svg-plot-in-vscode/125463). Running the code below makes the plots display in a separate window.
+```{julia}
+sensors = sensors[sample(1:nrow(sensors), 1000000), :]
+```
+
+## Create a simple scatter plot
 
 There are a lot of different types of plots that you can make with Plots.jl - we'll start with one of the most basic, a scatter plot. This might take a minute since it's plotting 10 million points.
 
-`fmt=:png` tells Julia to format the plot as a raster (pixel-based) image, so that Visual Studio Code is not trying to render 10 million points itself—you won't need this for smaller plots. At the moment this [is not working due to a bug in the Visual Studio Code Julia extension](https://discourse.julialang.org/t/plots-jl-fmt-png-still-creates-an-svg-plot-in-vscode/125463), so for larger plots we will save them as image files that we can look out outside VSCode.
-
+`fmt=:png` tells Julia to format the plot as a raster (pixel-based) image, so that Visual Studio Code is not trying to render 1 million points itself—you won't need this for smaller plots.
 ```{julia}
-scatter(sensors.avg_occ, sensors.avg_speed_mph, fmt=:png);
-png("plots/occ_speed.png")
+scatter(sensors.avg_occ, sensors.avg_speed_mph, fmt=:png)
 ```
 
 ## Modify the parameters of that plot
@@ -37,7 +39,6 @@ The points are very large, so it's hard to see any pattern. We can make them sma
 
 ```{julia}
 scatter(sensors.avg_occ, sensors.avg_speed_mph, fmt=:png, markersize=0.01, alpha=0.1)
-png("plots/occ_speed_small.png")
 ```
 
 # Make the plot prettier
@@ -48,7 +49,6 @@ We should label our axes at least, and remove the legend. In Julia, by conventio
 scatter(sensors.avg_occ, sensors.avg_speed_mph, fmt=:png, markersize=0.01, alpha=0.1, legend=false)
 xlabel!("Average occupancy")
 ylabel!("Speed (mph)")
-png("plots/labeled.png")
 ```
 
 ## Other types of plots
@@ -70,11 +70,14 @@ First, we need to create average occupancies for every hour of they day. To do t
 sample = sensors[
     (sensors.station .∈ Ref(Set([ALTAMONT_WEST, ALTAMONT_EAST, BAY_BR_WEST, BAY_BR_EAST]))) .&&
     (Dates.dayabbr.(sensors.timestamp) .∈ Ref(Set(["Mon", "Tue", "Wed", "Thu", "Fri"]))), :]
+
 sample.hour = Dates.hour.(sample.timestamp)
-occ_by_hour = combine(
-    groupby(sample, [:station, :hour]),
-    :avg_occ => mean => :avg_occ
-    )
+
+occ_by_hour = @chain sample begin
+    @groupby(:station, :hour)
+    @combine(:avg_occ = mean(:avg_occ))
+    @orderby(:station, :hour)
+end
 ```
 
 ## Now, we can plot the data
@@ -124,3 +127,4 @@ xlabel!("Speed (mph)")
 
 - Gadfly (similar to ggplot)
 - Makie (high learning curve but good for extremely large datasets)
+- Ggplot2 (wrapper around R ggplot2 library)

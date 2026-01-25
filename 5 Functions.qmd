@@ -16,7 +16,7 @@ methods(exp)
 
 Most often, though, you will have but a single definition for each function. Julia will still compile separate versions of that function for every combination of argument types it is called with. This is why the first time you call a function with a particular type of arguments, it takes a while. Since Julia doesn't know ahead of time what types of arguments you will use, the first time you call a function with particular arguments it takes a while.
 
-For instance, this function calculate the Herfindahl-Hirschman Index, which is a measure of market concentration.
+For instance, this function calculates the Herfindahl-Hirschman Index, which is a measure of market concentration.
 
 ```{julia}
 function hhi(shares)
@@ -55,7 +55,9 @@ We get a different function body for an array of floats.
 
 ## Type annotations
 
-If you are struggling with type stability in your functions, you can add _type annotations/assertions_ to the function. You can annotate types in the function signature or elsewhere in the function, using the notation ::Type. Type annotations can be _abstract_ or _concrete_. For instance, this would define the HHI function for only vectors of real numbers (so you would get an error if you called it with something that wasn't a vector, wasn't numbers, or was complex).
+If you are struggling with type stability in your functions, you can add _type annotations/assertions_ to the function. You can annotate types in the function signature or elsewhere in the function, using the notation ::Type. Type annotations can be _abstract_ or _concrete_. For instance, this would define the HHI function for only vectors of real numbers (so you would get an error if you called it with something that wasn't a vector, wasn't numbers, or was complex). You can also use this to define completely different code to run for different arguments - for instance, maybe we want to calculate the HHI using a different formula if using floating-point values vs. integers. This can also get confusing when you've previously defined a function without type parameters and redefine it - as long as Julia is running, that old definition will still stick around and be used if the new one doesn't fit.
+
+`AbstractVector{<:Real}` means a Vector (abstract means it can be a regular vector, or some special type of vector from another package). `<:Real` means any type of (<:) real number (Real).
 
 ```{julia}
 function hhi(shares::AbstractVector{<:Real})
@@ -116,13 +118,13 @@ function hhi(shares::AbstractVector{T})::T where {T <: Real}
 end
 ```
 
-and it is possible to put type annotations on values. These are called type assertions (aka typeasserts), and can also improve performance. They basically state that a particular value will be of a particular type, and to give an error otherwise. If code_warntype is telling you that you have unstable types, this does not completely solve the problem, but can help—rather than that type instability making its way through your function, it will end with the type assert. Julia will still have an unstably typed variable in order to check the type, but after that it will know and use the type information.
+and it is possible to put type annotations on values. These are called type assertions (aka typeasserts), and can also improve performance. They basically state that a particular value will be of a particular type, and to give an error otherwise. If code_warntype is telling you that you have unstable types, this does not completely solve the problem, but can help—rather than that type instability making its way through your function, it will end with the type assert. Julia will still have an unstably typed variable in order to check the type, but after that it will know and use the type information. Global variables (i.e. defined outside a function, but used inside a function without being passed as arguments) should always have type annotations if performance is important.
 
 ```{julia}
 function hhi(shares::AbstractVector{T})::T where {T <: Real}
     @assert sum(shares) ≈ 100
 
-    hhi::T = zero(T)
+    hhi::T = zero(T)::T
     for share in shares
         hhi += share::T ^ 2
     end

@@ -7,7 +7,7 @@ Modern computers usually have multiple CPU "cores". After about the mid-2000s, i
 There are two types of parallel processing: multiprocessing and multithreading. Multiprocessing basically means running multiple Julia programs at once, possibly with communication betwen them. Multithreading means a single Julia program that is doing more than one thing simultaneously. To enable multithreading, you need to go to the Julia extension preferences and increase the number of threads (or use `--threads n` if starting Julia on the command line).
 
 ```{julia}
-using CSV, DataFrames, Dates, ThreadsX, StatsBase, MLJ, Dates
+using CSV, DataFrames, DataFramesMeta, Dates, ThreadsX, StatsBase, MLJ, Dates
 ```
 
 We will first confirm that we are in fact running with multiple threads. This will print the number of active threads. If it is 1, you need to make sure that the VSCode extension setting is changed as described above, and restart Julia.
@@ -27,6 +27,10 @@ There are low-level tools in Julia to build your own multithreaded procedures (s
 
 The simplest is `ThreadsX.map` which runs a function on each element of an input array. We need a somewhat computationally intensive algorithm to demonstrate the power of multithreading. Julia is so fast that it really only makes sense to do this when you have a complex operation. Most of what we've done so far isn't really complex; the elementwise operations we've been doing take only a few milliseconds even on a dataset with ten million rows. What we are going to do instead is get the predicted value from our random forest for every observation.
 
+```{julia}
+# first, we will load the MLJ RandomForestClassifier from the DecisionTree package
+RandomForestRegressor = @load RandomForestRegressor pkg=DecisionTree
+```
 
 ```{julia}
 # reload the model
@@ -102,8 +106,4 @@ end
     groupby([:date, :station])
     @combine(:busiest_hour=get_busiest_hour(:time, :total_flow))
 end
-```
-
-```{julia}
-histogram(busiest_hour.busiest_hour)
 ```
