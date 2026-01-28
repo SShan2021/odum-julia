@@ -500,7 +500,7 @@ version = "0.0.1"
 
 The UUID is just a random identifier; you can generate one from the julia REPL with
 
-```{julia}
+```
 julia> using UUIDs
 julia> UUIDs.uuid4()
 UUID("ce75a596-b34f-4fdc-a3d7-990164633cf4")
