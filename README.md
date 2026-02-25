@@ -1,3 +1,5 @@
+yay i'm making a change to the README!!
+
 # Odum Julia course
 
 This repository contains all of the code for the [Odum Institute](https://odum.unc.edu) Julia course. For the course, it is typically deployed on [JupyterHub](https://jupyter.org/hub). Instructions to use it locally are below.
